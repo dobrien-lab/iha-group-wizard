@@ -1,0 +1,1712 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IHA Group Wizard</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f5f8fb;
+      --panel: #ffffff;
+      --panel-soft: #f9fcfd;
+      --ink: #162833;
+      --muted: #667986;
+      --line: #dce8ee;
+      --accent: #247b8f;
+      --accent-strong: #17677a;
+      --accent-soft: #e5f4f7;
+      --green: #2f8f71;
+      --green-soft: #e6f6ef;
+      --danger: #b94a48;
+      --danger-soft: #f8e8e7;
+      --shadow: 0 18px 42px rgba(31, 65, 80, 0.11);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      min-height: 100%;
+      background: var(--bg);
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      color: var(--ink);
+      font-family: Inter, "Avenir Next", Avenir, "Segoe UI", system-ui, sans-serif;
+      background:
+        linear-gradient(180deg, rgba(229, 244, 247, 0.84), rgba(245, 248, 251, 0) 22rem),
+        var(--bg);
+    }
+
+    button,
+    input,
+    select,
+    textarea {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+    }
+
+    .app-shell {
+      width: min(1180px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0 48px;
+    }
+
+    .app-header {
+      display: grid;
+      gap: 22px;
+      margin-bottom: 24px;
+    }
+
+    .header-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .title-wrap {
+      display: grid;
+      gap: 5px;
+    }
+
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 4.7vw, 3.85rem);
+      line-height: 1;
+      letter-spacing: 0;
+      font-weight: 850;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: clamp(1.05rem, 2vw, 1.35rem);
+      font-weight: 650;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 16px;
+      border: 1px solid rgba(47, 143, 113, 0.2);
+      border-radius: 999px;
+      color: #1f6d57;
+      background: var(--green-soft);
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: 0 10px 28px rgba(31, 65, 80, 0.07);
+    }
+
+    .tab-button {
+      flex: 1 1 0;
+      min-height: 48px;
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: transparent;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+
+    .tab-button:hover {
+      background: var(--accent-soft);
+      color: var(--accent-strong);
+    }
+
+    .tab-button.active {
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 12px 24px rgba(36, 123, 143, 0.22);
+    }
+
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.78fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .stack {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      border: 1px solid rgba(220, 232, 238, 0.95);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .hover-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 22px 48px rgba(31, 65, 80, 0.14);
+    }
+
+    .card-pad {
+      padding: clamp(18px, 2.2vw, 26px);
+    }
+
+    .card-title {
+      margin-bottom: 14px;
+      font-size: 1.22rem;
+      line-height: 1.2;
+      font-weight: 850;
+    }
+
+    .section-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .small-note {
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 650;
+    }
+
+    .field {
+      display: grid;
+      gap: 8px;
+    }
+
+    label,
+    .field-label {
+      color: #314a57;
+      font-weight: 800;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid #cbdce4;
+      border-radius: var(--radius);
+      color: var(--ink);
+      background: #ffffff;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input,
+    select {
+      min-height: 48px;
+      padding: 0 14px;
+    }
+
+    textarea {
+      min-height: 260px;
+      padding: 14px;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(36, 123, 143, 0.14);
+    }
+
+    .class-summary {
+      display: none;
+      gap: 8px;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+    }
+
+    .class-summary.visible {
+      display: grid;
+    }
+
+    .class-name {
+      font-size: 1.25rem;
+      font-weight: 850;
+    }
+
+    .counts {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .radio-card {
+      position: relative;
+      min-height: 52px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.15s ease;
+    }
+
+    .radio-card:hover {
+      border-color: rgba(36, 123, 143, 0.42);
+      transform: translateY(-1px);
+    }
+
+    .radio-card input {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .radio-label {
+      display: flex;
+      align-items: center;
+      min-height: 52px;
+      padding: 0 14px;
+      font-weight: 800;
+    }
+
+    .radio-card:has(input:checked) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(36, 123, 143, 0.16);
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 16px;
+      border-radius: var(--radius);
+      font-weight: 850;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      min-height: 58px;
+      padding: 0 24px;
+      color: #ffffff;
+      background: var(--accent);
+      box-shadow: 0 14px 28px rgba(36, 123, 143, 0.22);
+      font-size: 1.12rem;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .btn-secondary {
+      color: var(--accent-strong);
+      background: var(--accent-soft);
+      box-shadow: inset 0 0 0 1px rgba(36, 123, 143, 0.18);
+    }
+
+    .btn-quiet {
+      color: #314a57;
+      background: #f1f6f8;
+      box-shadow: inset 0 0 0 1px var(--line);
+    }
+
+    .btn-danger {
+      color: var(--danger);
+      background: var(--danger-soft);
+      box-shadow: inset 0 0 0 1px rgba(185, 74, 72, 0.18);
+    }
+
+    .wide-button {
+      width: 100%;
+    }
+
+    .attendance-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .chip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+    }
+
+    .student-chip {
+      min-height: 48px;
+      padding: 0 14px;
+      border: 1px solid rgba(47, 143, 113, 0.22);
+      border-radius: var(--radius);
+      color: #175f4b;
+      background: var(--green-soft);
+      font-weight: 850;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.16s ease, border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+    }
+
+    .student-chip:hover {
+      transform: translateY(-1px);
+      border-color: rgba(47, 143, 113, 0.42);
+    }
+
+    .student-chip.absent {
+      border-color: #d6dde1;
+      color: #71818a;
+      background: #eef3f5;
+      text-decoration: line-through;
+    }
+
+    .absent-today {
+      margin-top: 14px;
+      padding: 14px 16px;
+      border: 1px solid rgba(185, 74, 72, 0.18);
+      border-radius: var(--radius);
+      color: #7b3d3b;
+      background: var(--danger-soft);
+      font-weight: 750;
+    }
+
+    .absent-today h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+    }
+
+    .absent-today p {
+      color: #8a5250;
+    }
+
+    .empty-state,
+    .message {
+      padding: 18px;
+      border: 1px dashed #bfd2dc;
+      border-radius: var(--radius);
+      color: var(--muted);
+      background: #f9fcfd;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .message {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .message.visible {
+      display: block;
+    }
+
+    .message.success {
+      border-color: rgba(47, 143, 113, 0.28);
+      color: #1f6d57;
+      background: var(--green-soft);
+    }
+
+    .message.error {
+      border-color: rgba(185, 74, 72, 0.24);
+      color: var(--danger);
+      background: var(--danger-soft);
+    }
+
+    .results-card {
+      display: none;
+      margin-top: 18px;
+    }
+
+    .results-card.visible {
+      display: block;
+    }
+
+    .results-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .results-title {
+      display: grid;
+      gap: 6px;
+    }
+
+    .results-title h2 {
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+      line-height: 1.08;
+      font-weight: 850;
+    }
+
+    .groups-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .absent-output {
+      display: none;
+      margin-top: 16px;
+      padding: 16px;
+      border: 1px solid rgba(185, 74, 72, 0.18);
+      border-radius: var(--radius);
+      color: #7b3d3b;
+      background: var(--danger-soft);
+      font-weight: 750;
+    }
+
+    .absent-output.visible {
+      display: block;
+    }
+
+    .absent-output h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+    }
+
+    .group-card {
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel-soft);
+      box-shadow: 0 8px 18px rgba(31, 65, 80, 0.06);
+    }
+
+    .group-card h3 {
+      margin-bottom: 12px;
+      color: var(--accent-strong);
+      font-size: 1.18rem;
+      font-weight: 850;
+    }
+
+    .student-list {
+      display: grid;
+      gap: 8px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .manager-card {
+      width: min(820px, 100%);
+      margin: 0 auto;
+    }
+
+    .form-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .roster-card {
+      display: grid;
+      gap: 16px;
+      padding: 20px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .roster-card h3 {
+      font-size: 1.25rem;
+      line-height: 1.25;
+      font-weight: 850;
+    }
+
+    .roster-meta {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    body.projector-open {
+      overflow: hidden;
+    }
+
+    .projector-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      overflow: auto;
+      padding: clamp(22px, 3vw, 44px);
+      color: #102331;
+      background: linear-gradient(180deg, #ffffff 0%, #eefaff 100%);
+    }
+
+    .projector-screen.visible {
+      display: block;
+    }
+
+    .projector-topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 18px;
+      margin-bottom: clamp(22px, 3vw, 36px);
+      padding-bottom: 18px;
+      border-bottom: 4px solid #cfe8ef;
+    }
+
+    .projector-title {
+      display: grid;
+      gap: 8px;
+    }
+
+    .projector-title h2 {
+      font-size: clamp(2.4rem, 5vw, 5.7rem);
+      line-height: 0.95;
+      font-weight: 900;
+    }
+
+    .projector-title p {
+      color: #3e6370;
+      font-size: clamp(1.25rem, 2vw, 2rem);
+      font-weight: 850;
+    }
+
+    .projector-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .projector-groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: clamp(16px, 2vw, 28px);
+    }
+
+    .projector-group {
+      min-height: 220px;
+      padding: clamp(22px, 2.5vw, 34px);
+      border: 4px solid #c6e2ea;
+      border-radius: 8px;
+      background: #ffffff;
+      box-shadow: 0 18px 36px rgba(31, 65, 80, 0.12);
+    }
+
+    .projector-group h3 {
+      margin-bottom: 18px;
+      color: var(--accent-strong);
+      font-size: clamp(1.8rem, 3vw, 3rem);
+      line-height: 1;
+      font-weight: 900;
+    }
+
+    .projector-group ul {
+      display: grid;
+      gap: 12px;
+      padding: 0;
+      margin: 0;
+      list-style: none;
+      font-size: clamp(1.55rem, 2.5vw, 2.6rem);
+      line-height: 1.08;
+      font-weight: 850;
+    }
+
+    .projector-absent {
+      display: none;
+      margin-top: 26px;
+      padding: 18px 22px;
+      border: 3px solid #f0cfce;
+      border-radius: 8px;
+      color: #7b3d3b;
+      background: #fff4f3;
+      font-size: clamp(1.15rem, 1.7vw, 1.7rem);
+      font-weight: 800;
+    }
+
+    .projector-absent.visible {
+      display: block;
+    }
+
+    .print-only {
+      display: none;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        width: min(100% - 22px, 720px);
+        padding-top: 18px;
+      }
+
+      .header-main,
+      .results-header {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .tabs {
+        display: grid;
+      }
+
+      .radio-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .projector-topbar {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .projector-actions {
+        justify-content: stretch;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .button-row,
+      .attendance-tools {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .btn {
+        width: 100%;
+      }
+
+      .chip-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media print {
+      body {
+        background: #ffffff;
+      }
+
+      .app-shell {
+        width: 100%;
+        padding: 0;
+      }
+
+      .app-header,
+      .projector-screen,
+      .tabs,
+      .screen:not(#generatorScreen),
+      .dashboard-grid,
+      .attendance-card,
+      .results-actions,
+      .message,
+      .no-print {
+        display: none !important;
+      }
+
+      .screen,
+      .screen.active,
+      .results-card,
+      .results-card.visible,
+      .print-only {
+        display: block !important;
+      }
+
+      .card,
+      .group-card {
+        border: 1px solid #cfd8dc;
+        box-shadow: none;
+      }
+
+      .results-card {
+        margin: 0;
+      }
+
+      .results-header {
+        display: block;
+      }
+
+      .groups-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="header-main">
+        <div class="title-wrap">
+          <h1>IHA GROUP WIZARD</h1>
+          <p class="subtitle">Random groups in seconds.</p>
+        </div>
+        <div class="status-badge">Ready to group</div>
+      </div>
+
+      <nav class="tabs" aria-label="IHA Group Wizard sections">
+        <button class="tab-button active" type="button" data-tab="generator">Group Generator</button>
+        <button class="tab-button" type="button" data-tab="manager">Roster Manager</button>
+        <button class="tab-button" type="button" data-tab="saved">Saved Rosters</button>
+        <button class="tab-button" type="button" data-tab="history">Group History</button>
+      </nav>
+    </header>
+
+    <main>
+      <section class="screen active" id="generatorScreen" data-screen="generator">
+        <div class="dashboard-grid">
+          <div class="stack">
+            <article class="card card-pad hover-card">
+              <h2 class="card-title">Choose Class</h2>
+              <div class="field">
+                <label for="classSelect">Saved class rosters</label>
+                <select id="classSelect">
+                  <option value="">Choose a class roster to begin</option>
+                </select>
+              </div>
+              <div class="class-summary" id="classSummary">
+                <p class="class-name" id="selectedClassName"></p>
+                <p class="counts" id="selectedClassCounts"></p>
+              </div>
+              <div class="message" id="generatorMessage"></div>
+            </article>
+
+            <article class="card card-pad attendance-card">
+              <div class="attendance-tools">
+                <div>
+                  <h2 class="card-title">Today’s Class List</h2>
+                  <p class="small-note" id="attendanceCounts">Choose a class roster to begin.</p>
+                </div>
+                <div class="button-row">
+                  <button class="btn btn-secondary" type="button" id="markAllPresentButton">Mark All Present</button>
+                  <button class="btn btn-quiet" type="button" id="markAllAbsentButton">Mark All Absent</button>
+                  <button class="btn btn-quiet" type="button" id="resetDayButton">Reset Day</button>
+                </div>
+              </div>
+              <div class="chip-grid" id="attendanceList">
+                <div class="empty-state">Choose a class roster to begin.</div>
+              </div>
+              <div class="absent-today" id="absentToday">
+                <h3>Absent today</h3>
+                <p>Choose a class roster to begin.</p>
+              </div>
+            </article>
+          </div>
+
+          <aside class="stack">
+            <article class="card card-pad hover-card">
+              <h2 class="card-title">Choose Grouping</h2>
+              <div class="radio-grid" id="groupingOptions">
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="size:2" checked>
+                  <span class="radio-label">Groups of 2</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="size:3">
+                  <span class="radio-label">Groups of 3</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="size:4">
+                  <span class="radio-label">Groups of 4</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="divide:2">
+                  <span class="radio-label">Divide into 2 groups</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="divide:3">
+                  <span class="radio-label">Divide into 3 groups</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="divide:4">
+                  <span class="radio-label">Divide into 4 groups</span>
+                </label>
+                <label class="radio-card">
+                  <input type="radio" name="grouping" value="divide:5">
+                  <span class="radio-label">Divide into 5 groups</span>
+                </label>
+              </div>
+            </article>
+
+            <button class="btn btn-primary wide-button" type="button" id="generateButton">Generate Groups</button>
+          </aside>
+        </div>
+
+        <article class="card card-pad results-card" id="resultsCard">
+          <div class="print-only">
+            <h1>IHA GROUP WIZARD</h1>
+            <p id="printDate"></p>
+          </div>
+          <div class="results-header">
+            <div class="results-title">
+              <h2>Generated Groups</h2>
+              <p class="small-note" id="resultsSubheading"></p>
+            </div>
+            <div class="button-row results-actions">
+              <button class="btn btn-secondary" type="button" id="regenerateButton">Regenerate</button>
+              <button class="btn btn-secondary" type="button" id="projectorButton">Projector Screen</button>
+              <button class="btn btn-secondary" type="button" id="saveHistoryButton">Save to History</button>
+              <button class="btn btn-quiet" type="button" id="copyButton">📋 Copy Groups</button>
+              <button class="btn btn-quiet" type="button" id="printButton">🖨 Print Groups</button>
+              <button class="btn btn-danger" type="button" id="clearResultsButton">Clear Results</button>
+            </div>
+          </div>
+          <div class="groups-grid" id="groupsOutput"></div>
+          <div class="absent-output" id="absentOutput"></div>
+          <div class="message" id="copyMessage"></div>
+        </article>
+      </section>
+
+      <section class="screen" id="managerScreen" data-screen="manager">
+        <article class="card card-pad manager-card">
+          <h2 class="card-title">Roster Manager</h2>
+          <div class="form-grid">
+            <div class="field">
+              <label for="classNameInput">Class Name</label>
+              <input id="classNameInput" type="text" placeholder="Example: US II Period 3" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="studentNamesInput">Student Names</label>
+              <textarea id="studentNamesInput" placeholder="Paste one student per line&#10;&#10;Maria Lopez&#10;Jayden Smith&#10;Olivia Chen&#10;Thomas Rivera"></textarea>
+            </div>
+            <div class="button-row">
+              <button class="btn btn-primary" type="button" id="saveRosterButton">Save Roster</button>
+              <button class="btn btn-quiet" type="button" id="clearFormButton">Clear Form</button>
+            </div>
+          </div>
+          <div class="message" id="managerMessage"></div>
+        </article>
+      </section>
+
+      <section class="screen" id="savedScreen" data-screen="saved">
+        <div class="section-heading">
+          <div>
+            <h2 class="card-title">Saved Rosters</h2>
+            <p class="small-note">View, use, edit, or delete your locally saved classes.</p>
+          </div>
+        </div>
+        <div class="roster-grid" id="savedRostersList"></div>
+      </section>
+
+      <section class="screen" id="historyScreen" data-screen="history">
+        <div class="section-heading">
+          <div>
+            <h2 class="card-title">Group History</h2>
+            <p class="small-note">Saved group sets with timestamps for later classes.</p>
+          </div>
+        </div>
+        <div class="roster-grid" id="groupHistoryList"></div>
+      </section>
+    </main>
+  </div>
+
+  <section class="projector-screen" id="projectorScreen" aria-hidden="true">
+    <div class="projector-topbar">
+      <div class="projector-title">
+        <h2>Generated Groups</h2>
+        <p id="projectorSubheading"></p>
+      </div>
+      <div class="projector-actions">
+        <button class="btn btn-secondary" type="button" id="projectorRegenerateButton">Regenerate</button>
+        <button class="btn btn-quiet" type="button" id="projectorPrintButton">🖨 Print</button>
+        <button class="btn btn-danger" type="button" id="projectorCloseButton">Close</button>
+      </div>
+    </div>
+    <div class="projector-groups" id="projectorGroups"></div>
+    <div class="projector-absent" id="projectorAbsent"></div>
+  </section>
+
+  <script>
+    const STORAGE_KEY = "groupWizardRosters";
+    const HISTORY_KEY = "groupWizardGroupHistory";
+
+    const state = {
+      rosters: {},
+      history: [],
+      selectedClass: "",
+      attendance: {},
+      groups: [],
+      lastGroupingLabel: "",
+      currentResult: null
+    };
+
+    const screens = document.querySelectorAll(".screen");
+    const tabButtons = document.querySelectorAll(".tab-button");
+    const classSelect = document.querySelector("#classSelect");
+    const classSummary = document.querySelector("#classSummary");
+    const selectedClassName = document.querySelector("#selectedClassName");
+    const selectedClassCounts = document.querySelector("#selectedClassCounts");
+    const attendanceCounts = document.querySelector("#attendanceCounts");
+    const attendanceList = document.querySelector("#attendanceList");
+    const absentToday = document.querySelector("#absentToday");
+    const generatorMessage = document.querySelector("#generatorMessage");
+    const generateButton = document.querySelector("#generateButton");
+    const markAllPresentButton = document.querySelector("#markAllPresentButton");
+    const markAllAbsentButton = document.querySelector("#markAllAbsentButton");
+    const resetDayButton = document.querySelector("#resetDayButton");
+    const resultsCard = document.querySelector("#resultsCard");
+    const resultsSubheading = document.querySelector("#resultsSubheading");
+    const groupsOutput = document.querySelector("#groupsOutput");
+    const absentOutput = document.querySelector("#absentOutput");
+    const copyMessage = document.querySelector("#copyMessage");
+    const regenerateButton = document.querySelector("#regenerateButton");
+    const projectorButton = document.querySelector("#projectorButton");
+    const saveHistoryButton = document.querySelector("#saveHistoryButton");
+    const copyButton = document.querySelector("#copyButton");
+    const printButton = document.querySelector("#printButton");
+    const clearResultsButton = document.querySelector("#clearResultsButton");
+    const printDate = document.querySelector("#printDate");
+    const classNameInput = document.querySelector("#classNameInput");
+    const studentNamesInput = document.querySelector("#studentNamesInput");
+    const saveRosterButton = document.querySelector("#saveRosterButton");
+    const clearFormButton = document.querySelector("#clearFormButton");
+    const managerMessage = document.querySelector("#managerMessage");
+    const savedRostersList = document.querySelector("#savedRostersList");
+    const groupHistoryList = document.querySelector("#groupHistoryList");
+    const projectorScreen = document.querySelector("#projectorScreen");
+    const projectorSubheading = document.querySelector("#projectorSubheading");
+    const projectorGroups = document.querySelector("#projectorGroups");
+    const projectorAbsent = document.querySelector("#projectorAbsent");
+    const projectorRegenerateButton = document.querySelector("#projectorRegenerateButton");
+    const projectorPrintButton = document.querySelector("#projectorPrintButton");
+    const projectorCloseButton = document.querySelector("#projectorCloseButton");
+
+    function showTab(tabName) {
+      tabButtons.forEach((button) => {
+        button.classList.toggle("active", button.dataset.tab === tabName);
+      });
+      screens.forEach((screen) => {
+        screen.classList.toggle("active", screen.dataset.screen === tabName);
+      });
+      if (tabName === "saved") renderSavedRosters();
+      if (tabName === "history") renderGroupHistory();
+    }
+
+    function showMessage(element, text, type = "error") {
+      element.textContent = text;
+      element.className = `message visible ${type}`;
+    }
+
+    function hideMessage(element) {
+      element.textContent = "";
+      element.className = "message";
+    }
+
+    function normalizeRoster(rawText) {
+      const seen = new Set();
+      return rawText
+        .split(/\r?\n/)
+        .map((name) => name.trim().replace(/\s+/g, " "))
+        .filter((name) => {
+          const key = name.toLowerCase();
+          if (!name || seen.has(key)) return false;
+          seen.add(key);
+          return true;
+        });
+    }
+
+    function saveRoster() {
+      const className = classNameInput.value.trim().replace(/\s+/g, " ");
+      const students = normalizeRoster(studentNamesInput.value);
+
+      if (!className) {
+        showMessage(managerMessage, "Please enter a class name.");
+        return;
+      }
+
+      if (students.length < 2) {
+        showMessage(managerMessage, "Please enter at least two student names.");
+        return;
+      }
+
+      state.rosters[className] = students;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rosters));
+      loadRosters();
+      selectRoster(className);
+      showMessage(managerMessage, "Roster saved.", "success");
+    }
+
+    function loadRosters() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        state.rosters = stored.rosters && typeof stored.rosters === "object" ? stored.rosters : stored;
+      } catch (error) {
+        state.rosters = {};
+      }
+
+      loadGroupHistory();
+
+      renderClassSelect();
+      renderSavedRosters();
+      renderGroupHistory();
+      updateEmptyGeneratorState();
+      return state.rosters;
+    }
+
+    function loadGroupHistory() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+        state.history = Array.isArray(stored) ? stored : [];
+      } catch (error) {
+        state.history = [];
+      }
+      return state.history;
+    }
+
+    function persistGroupHistory() {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(state.history));
+    }
+
+    function deleteRoster(className) {
+      if (!confirm(`Delete ${className}?`)) return;
+      delete state.rosters[className];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.rosters));
+      if (state.selectedClass === className) {
+        state.selectedClass = "";
+        state.attendance = {};
+        clearResults();
+      }
+      loadRosters();
+    }
+
+    function selectRoster(className) {
+      if (!className || !state.rosters[className]) {
+        state.selectedClass = "";
+        state.attendance = {};
+        classSelect.value = "";
+        clearResults();
+        renderAttendance();
+        updateClassSummary();
+        return;
+      }
+
+      state.selectedClass = className;
+      state.attendance = {};
+      state.rosters[className].forEach((student) => {
+        state.attendance[student] = true;
+      });
+      classSelect.value = className;
+      hideMessage(generatorMessage);
+      hideMessage(copyMessage);
+      clearResults();
+      updateClassSummary();
+      renderAttendance();
+    }
+
+    function toggleAttendance(studentName) {
+      if (!state.selectedClass) return;
+      state.attendance[studentName] = !state.attendance[studentName];
+      updateClassSummary();
+      renderAttendance();
+      hideMessage(generatorMessage);
+    }
+
+    function markAllPresent() {
+      if (!state.selectedClass) return;
+      state.rosters[state.selectedClass].forEach((student) => {
+        state.attendance[student] = true;
+      });
+      updateClassSummary();
+      renderAttendance();
+    }
+
+    function resetDay() {
+      if (!state.selectedClass) return;
+      markAllPresent();
+      clearResults();
+      hideMessage(generatorMessage);
+      hideMessage(copyMessage);
+    }
+
+    function markAllAbsent() {
+      if (!state.selectedClass) return;
+      state.rosters[state.selectedClass].forEach((student) => {
+        state.attendance[student] = false;
+      });
+      updateClassSummary();
+      renderAttendance();
+    }
+
+    function getAttendanceLists() {
+      const roster = state.selectedClass ? state.rosters[state.selectedClass] || [] : [];
+      const present = roster.filter((student) => state.attendance[student]);
+      const absent = roster.filter((student) => !state.attendance[student]);
+      return { roster, present, absent };
+    }
+
+    function updateClassSummary() {
+      const { roster, present, absent } = getAttendanceLists();
+      if (!state.selectedClass) {
+        classSummary.classList.remove("visible");
+        attendanceCounts.textContent = Object.keys(state.rosters).length ? "Choose a class roster to begin." : "Add a roster first.";
+        return;
+      }
+
+      classSummary.classList.add("visible");
+      selectedClassName.textContent = state.selectedClass;
+      const countText = `${roster.length} on roster · ${present.length} present · ${absent.length} absent`;
+      selectedClassCounts.textContent = countText;
+      attendanceCounts.textContent = countText;
+    }
+
+    function renderAttendance() {
+      const { roster, absent } = getAttendanceLists();
+
+      if (!state.selectedClass) {
+        attendanceList.innerHTML = `<div class="empty-state">${Object.keys(state.rosters).length ? "Choose a class roster to begin." : "Add a roster first."}</div>`;
+        absentToday.innerHTML = `<h3>Absent today</h3><p>${Object.keys(state.rosters).length ? "Choose a class roster to begin." : "Add a roster first."}</p>`;
+        return;
+      }
+
+      attendanceList.innerHTML = roster.map((student) => {
+        const present = state.attendance[student];
+        return `
+          <button class="student-chip ${present ? "" : "absent"}" type="button" data-student="${escapeHtml(student)}">
+            ${present ? "✓" : "✕"} ${escapeHtml(student)}
+          </button>
+        `;
+      }).join("");
+
+      absentToday.innerHTML = `
+        <h3>Absent today</h3>
+        <p>${absent.length ? absent.map(escapeHtml).join(", ") : "No absences marked."}</p>
+      `;
+    }
+
+    function updateEmptyGeneratorState() {
+      renderClassSelect();
+      updateClassSummary();
+      renderAttendance();
+      if (!Object.keys(state.rosters).length) {
+        showMessage(generatorMessage, "Add a roster first.");
+      } else if (!state.selectedClass) {
+        hideMessage(generatorMessage);
+      }
+    }
+
+    function renderClassSelect() {
+      const classNames = Object.keys(state.rosters).sort((a, b) => a.localeCompare(b));
+      classSelect.innerHTML = `
+        <option value="">${classNames.length ? "Choose a class roster to begin" : "Add a roster first"}</option>
+        ${classNames.map((className) => `<option value="${escapeHtml(className)}">${escapeHtml(className)}</option>`).join("")}
+      `;
+      classSelect.value = state.selectedClass && state.rosters[state.selectedClass] ? state.selectedClass : "";
+    }
+
+    function getGroupingSelection() {
+      const selected = document.querySelector("input[name='grouping']:checked").value;
+      const [mode, rawValue] = selected.split(":");
+      const value = Number(rawValue);
+      const label = mode === "size" ? `Groups of ${value}` : `Divide into ${value} groups`;
+      return { mode, value, label };
+    }
+
+    function generateGroups() {
+      hideMessage(generatorMessage);
+      hideMessage(copyMessage);
+
+      if (!Object.keys(state.rosters).length) {
+        showMessage(generatorMessage, "Add a roster first.");
+        return;
+      }
+
+      if (!state.selectedClass) {
+        showMessage(generatorMessage, "Choose a class roster to begin.");
+        return;
+      }
+
+      const { present } = getAttendanceLists();
+      if (present.length === 0) {
+        showMessage(generatorMessage, "Mark at least two students present to create groups.");
+        return;
+      }
+
+      if (present.length === 1) {
+        showMessage(generatorMessage, "Only one student is present, so groups cannot be created.");
+        return;
+      }
+
+      const grouping = getGroupingSelection();
+      const shuffled = shuffleStudents(present);
+      state.groups = grouping.mode === "size"
+        ? createGroupsBySize(shuffled, grouping.value)
+        : divideIntoGroups(shuffled, grouping.value);
+      state.lastGroupingLabel = grouping.label;
+      state.currentResult = createResultSnapshot();
+      renderGroups();
+      if (projectorScreen.classList.contains("visible")) {
+        renderProjectorScreen();
+      }
+    }
+
+    function createResultSnapshot() {
+      const { present, absent } = getAttendanceLists();
+      return {
+        id: `groups-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        className: state.selectedClass,
+        groupingLabel: state.lastGroupingLabel,
+        presentCount: present.length,
+        presentStudents: [...present],
+        absentStudents: [...absent],
+        groups: state.groups.map((group) => [...group]),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function shuffleStudents(students) {
+      const shuffled = [...students];
+      for (let index = shuffled.length - 1; index > 0; index -= 1) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]];
+      }
+      return shuffled;
+    }
+
+    function distributeStudents(students, groupCount) {
+      const groups = Array.from({ length: groupCount }, () => []);
+      students.forEach((student, index) => {
+        groups[index % groupCount].push(student);
+      });
+      return groups;
+    }
+
+    function createGroupsBySize(students, size) {
+      const total = students.length;
+      if (total <= size) return [students];
+
+      let groupCount = Math.ceil(total / size);
+      if (size === 3 && total % size === 1 && total >= 10) {
+        groupCount -= 1;
+      }
+
+      if (total / groupCount < 2 && groupCount > 1) {
+        groupCount = Math.floor(total / 2);
+      }
+
+      return distributeStudents(students, Math.max(1, groupCount));
+    }
+
+    function divideIntoGroups(students, requestedGroups) {
+      const total = students.length;
+      let groupCount = Math.min(requestedGroups, total);
+
+      if (total < requestedGroups) {
+        groupCount = total % 2 === 0 ? total / 2 : Math.max(1, Math.floor(total / 2));
+      }
+
+      return distributeStudents(students, Math.max(1, groupCount));
+    }
+
+    function renderGroups() {
+      const result = getCurrentResult();
+      resultsSubheading.textContent = `${result.className} · ${result.groupingLabel} · ${result.presentCount} present students`;
+      printDate.textContent = formatFullDate(result.createdAt);
+      groupsOutput.innerHTML = result.groups.map((group, index) => `
+        <section class="group-card">
+          <h3>Group ${index + 1}</h3>
+          <ul class="student-list">
+            ${group.map((student) => `<li>${escapeHtml(student)}</li>`).join("")}
+          </ul>
+        </section>
+      `).join("");
+      if (result.absentStudents.length) {
+        absentOutput.classList.add("visible");
+        absentOutput.innerHTML = `<h3>Absent</h3><p>${result.absentStudents.map(escapeHtml).join(", ")}</p>`;
+      } else {
+        absentOutput.classList.remove("visible");
+        absentOutput.innerHTML = "";
+      }
+      resultsCard.classList.add("visible");
+      resultsCard.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function getCurrentResult() {
+      if (state.currentResult) return state.currentResult;
+      return {
+        className: state.selectedClass,
+        groupingLabel: state.lastGroupingLabel,
+        presentCount: getAttendanceLists().present.length,
+        absentStudents: getAttendanceLists().absent,
+        groups: state.groups,
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function formatFullDate(dateString) {
+      return new Date(dateString).toLocaleDateString(undefined, {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
+    }
+
+    function formatTimestamp(dateString) {
+      return new Date(dateString).toLocaleString(undefined, {
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit"
+      });
+    }
+
+    function renderProjectorScreen() {
+      const result = getCurrentResult();
+      projectorSubheading.textContent = `${result.className} · ${result.groupingLabel} · ${result.presentCount} present students`;
+      projectorGroups.innerHTML = result.groups.map((group, index) => `
+        <section class="projector-group">
+          <h3>Group ${index + 1}</h3>
+          <ul>
+            ${group.map((student) => `<li>${escapeHtml(student)}</li>`).join("")}
+          </ul>
+        </section>
+      `).join("");
+
+      if (result.absentStudents.length) {
+        projectorAbsent.classList.add("visible");
+        projectorAbsent.innerHTML = `<strong>Absent:</strong> ${result.absentStudents.map(escapeHtml).join(", ")}`;
+      } else {
+        projectorAbsent.classList.remove("visible");
+        projectorAbsent.innerHTML = "";
+      }
+    }
+
+    function openProjectorScreen() {
+      if (!state.groups.length) {
+        showMessage(generatorMessage, "Generate groups first, then open the projector screen.");
+        return;
+      }
+
+      renderProjectorScreen();
+      projectorScreen.classList.add("visible");
+      projectorScreen.setAttribute("aria-hidden", "false");
+      document.body.classList.add("projector-open");
+    }
+
+    function closeProjectorScreen() {
+      projectorScreen.classList.remove("visible");
+      projectorScreen.setAttribute("aria-hidden", "true");
+      document.body.classList.remove("projector-open");
+    }
+
+    async function copyGroups() {
+      if (!state.groups.length) return;
+      const text = buildGroupsText();
+
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch (error) {
+        const textarea = document.createElement("textarea");
+        textarea.value = text;
+        document.body.appendChild(textarea);
+        textarea.select();
+        document.execCommand("copy");
+        textarea.remove();
+      }
+
+      showMessage(copyMessage, "Groups copied.", "success");
+    }
+
+    function buildGroupsText() {
+      const result = getCurrentResult();
+      const lines = [
+        result.className,
+        result.groupingLabel,
+        `${result.presentCount} present students`,
+        formatTimestamp(result.createdAt),
+        ""
+      ];
+
+      result.groups.forEach((group, index) => {
+        lines.push(`Group ${index + 1}:`, ...group, "");
+      });
+
+      if (result.absentStudents.length) {
+        lines.push("Absent:", ...result.absentStudents);
+      }
+
+      return lines.join("\n").trim();
+    }
+
+    function saveGroupHistory() {
+      if (!state.groups.length) return;
+      const result = {
+        ...getCurrentResult(),
+        id: `groups-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        groups: getCurrentResult().groups.map((group) => [...group]),
+        absentStudents: [...getCurrentResult().absentStudents],
+        presentStudents: [...(getCurrentResult().presentStudents || [])],
+        createdAt: new Date().toISOString()
+      };
+      state.currentResult = result;
+      state.history = [result, ...state.history].slice(0, 60);
+      persistGroupHistory();
+      renderGroupHistory();
+      renderGroups();
+      showMessage(copyMessage, `Saved to Group History: ${formatTimestamp(result.createdAt)}.`, "success");
+    }
+
+    function loadHistoryEntry(entryId) {
+      const entry = state.history.find((item) => item.id === entryId);
+      if (!entry) return;
+
+      state.selectedClass = entry.className;
+      state.groups = entry.groups.map((group) => [...group]);
+      state.lastGroupingLabel = entry.groupingLabel;
+      state.currentResult = {
+        ...entry,
+        groups: entry.groups.map((group) => [...group]),
+        absentStudents: [...entry.absentStudents]
+      };
+
+      if (state.rosters[entry.className]) {
+        classSelect.value = entry.className;
+        state.attendance = {};
+        state.rosters[entry.className].forEach((student) => {
+          state.attendance[student] = !entry.absentStudents.includes(student);
+        });
+        updateClassSummary();
+        renderAttendance();
+      }
+
+      hideMessage(generatorMessage);
+      hideMessage(copyMessage);
+      showTab("generator");
+      renderGroups();
+    }
+
+    function deleteHistoryEntry(entryId) {
+      const entry = state.history.find((item) => item.id === entryId);
+      if (!entry) return;
+      if (!confirm(`Delete saved groups from ${formatTimestamp(entry.createdAt)}?`)) return;
+      state.history = state.history.filter((item) => item.id !== entryId);
+      persistGroupHistory();
+      renderGroupHistory();
+    }
+
+    function downloadHistoryEntry(entryId) {
+      const entry = state.history.find((item) => item.id === entryId);
+      if (!entry) return;
+      const previousResult = state.currentResult;
+      state.currentResult = entry;
+      const text = buildGroupsText();
+      state.currentResult = previousResult;
+      const blob = new Blob([text], { type: "text/plain" });
+      const link = document.createElement("a");
+      const safeClassName = entry.className.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+      link.href = URL.createObjectURL(blob);
+      link.download = `${safeClassName || "group-wizard"}-${entry.createdAt.slice(0, 16).replace(/[:T]/g, "-")}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      URL.revokeObjectURL(link.href);
+      link.remove();
+    }
+
+    function printGroups() {
+      if (!state.groups.length) return;
+      window.print();
+    }
+
+    function clearResults() {
+      state.groups = [];
+      state.lastGroupingLabel = "";
+      state.currentResult = null;
+      groupsOutput.innerHTML = "";
+      absentOutput.innerHTML = "";
+      absentOutput.classList.remove("visible");
+      resultsSubheading.textContent = "";
+      resultsCard.classList.remove("visible");
+      closeProjectorScreen();
+      hideMessage(copyMessage);
+    }
+
+    function renderSavedRosters() {
+      const classNames = Object.keys(state.rosters).sort((a, b) => a.localeCompare(b));
+
+      if (!classNames.length) {
+        savedRostersList.innerHTML = `<div class="empty-state">No rosters yet. Add your first class in Roster Manager.</div>`;
+        return;
+      }
+
+      savedRostersList.innerHTML = classNames.map((className) => `
+        <article class="roster-card hover-card">
+          <div>
+            <h3>${escapeHtml(className)}</h3>
+            <p class="roster-meta">${state.rosters[className].length} students</p>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-secondary" type="button" data-action="use" data-class="${escapeHtml(className)}">Use</button>
+            <button class="btn btn-quiet" type="button" data-action="edit" data-class="${escapeHtml(className)}">Edit</button>
+            <button class="btn btn-danger" type="button" data-action="delete" data-class="${escapeHtml(className)}">Delete</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function renderGroupHistory() {
+      if (!state.history.length) {
+        groupHistoryList.innerHTML = `<div class="empty-state">No saved group history yet. Generate groups, then choose Save to History.</div>`;
+        return;
+      }
+
+      groupHistoryList.innerHTML = state.history.map((entry) => `
+        <article class="roster-card hover-card">
+          <div>
+            <h3>${escapeHtml(entry.className)}</h3>
+            <p class="roster-meta">${escapeHtml(formatTimestamp(entry.createdAt))} · ${escapeHtml(entry.groupingLabel)} · ${entry.presentCount} present</p>
+          </div>
+          <div class="button-row">
+            <button class="btn btn-secondary" type="button" data-history-action="load" data-history-id="${escapeHtml(entry.id)}">Load</button>
+            <button class="btn btn-quiet" type="button" data-history-action="download" data-history-id="${escapeHtml(entry.id)}">Download TXT</button>
+            <button class="btn btn-danger" type="button" data-history-action="delete" data-history-id="${escapeHtml(entry.id)}">Delete</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function editRoster(className) {
+      classNameInput.value = className;
+      studentNamesInput.value = (state.rosters[className] || []).join("\n");
+      hideMessage(managerMessage);
+      showTab("manager");
+      classNameInput.focus();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    tabButtons.forEach((button) => {
+      button.addEventListener("click", () => showTab(button.dataset.tab));
+    });
+
+    classSelect.addEventListener("change", () => selectRoster(classSelect.value));
+    attendanceList.addEventListener("click", (event) => {
+      const chip = event.target.closest("[data-student]");
+      if (chip) toggleAttendance(chip.dataset.student);
+    });
+    markAllPresentButton.addEventListener("click", markAllPresent);
+    markAllAbsentButton.addEventListener("click", markAllAbsent);
+    resetDayButton.addEventListener("click", resetDay);
+    generateButton.addEventListener("click", generateGroups);
+    regenerateButton.addEventListener("click", generateGroups);
+    projectorButton.addEventListener("click", openProjectorScreen);
+    saveHistoryButton.addEventListener("click", saveGroupHistory);
+    copyButton.addEventListener("click", copyGroups);
+    printButton.addEventListener("click", printGroups);
+    clearResultsButton.addEventListener("click", clearResults);
+    projectorRegenerateButton.addEventListener("click", generateGroups);
+    projectorPrintButton.addEventListener("click", printGroups);
+    projectorCloseButton.addEventListener("click", closeProjectorScreen);
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeProjectorScreen();
+    });
+    saveRosterButton.addEventListener("click", saveRoster);
+    clearFormButton.addEventListener("click", () => {
+      classNameInput.value = "";
+      studentNamesInput.value = "";
+      hideMessage(managerMessage);
+      classNameInput.focus();
+    });
+    savedRostersList.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-action]");
+      if (!button) return;
+      const className = button.dataset.class;
+      if (button.dataset.action === "use") {
+        selectRoster(className);
+        showTab("generator");
+      }
+      if (button.dataset.action === "edit") editRoster(className);
+      if (button.dataset.action === "delete") deleteRoster(className);
+    });
+    groupHistoryList.addEventListener("click", (event) => {
+      const button = event.target.closest("[data-history-action]");
+      if (!button) return;
+      if (button.dataset.historyAction === "load") loadHistoryEntry(button.dataset.historyId);
+      if (button.dataset.historyAction === "download") downloadHistoryEntry(button.dataset.historyId);
+      if (button.dataset.historyAction === "delete") deleteHistoryEntry(button.dataset.historyId);
+    });
+
+    window.saveRoster = saveRoster;
+    window.loadRosters = loadRosters;
+    window.deleteRoster = deleteRoster;
+    window.selectRoster = selectRoster;
+    window.toggleAttendance = toggleAttendance;
+    window.markAllPresent = markAllPresent;
+    window.markAllAbsent = markAllAbsent;
+    window.resetDay = resetDay;
+    window.generateGroups = generateGroups;
+    window.shuffleStudents = shuffleStudents;
+    window.createGroupsBySize = createGroupsBySize;
+    window.divideIntoGroups = divideIntoGroups;
+    window.renderGroups = renderGroups;
+    window.copyGroups = copyGroups;
+    window.saveGroupHistory = saveGroupHistory;
+    window.loadGroupHistory = loadGroupHistory;
+    window.printGroups = printGroups;
+    window.clearResults = clearResults;
+    window.openProjectorScreen = openProjectorScreen;
+    window.closeProjectorScreen = closeProjectorScreen;
+
+    loadRosters();
+  </script>
+</body>
+</html>
